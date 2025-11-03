@@ -135,12 +135,36 @@ import { useEffect, useState } from "react";
 
 const Table = () => {
   const [tableData, setTableData] = useState([]);
+  const [filteredTable, setFilteredTable] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sortAscending, setSortAscending] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [inputValue, setInputValue] = useState("");
+  const [searchNotes, setSearchNotes] = useState("");
 
   //
+
+  //   TODO ADD SEARCH
+
+  const handleSearch = (e) => {
+    const value = e.target.value;
+    setSearchNotes(e.target.value);
+
+    // const sorted = tableData.filter((data) =>
+    //   data.notes.startsWith(searchNotes)
+    // );
+
+    // setTableData(sorted);
+
+    if (value.trim() === "") {
+      setFilteredTable(tableData);
+    } else {
+      const filtered = tableData.filter((item) =>
+        item.notes.toLowerCase().includes(value.toLowerCase())
+      );
+      setFilteredTable(filtered);
+    }
+  };
 
   const handleSave = async (id) => {
     // console.log(id);
@@ -196,7 +220,9 @@ const Table = () => {
         const response = await fetch("http://localhost:4001/crud/all");
         if (!response.ok) throw new Error("Network response was not OK");
         const data = await response.json();
+
         setTableData(data);
+        setFilteredTable(data);
       } catch (error) {
         console.error(error.message);
       } finally {
@@ -212,6 +238,14 @@ const Table = () => {
 
   return (
     <div>
+      <div>
+        <input
+          type="text"
+          placeholder="Search Notes"
+          value={searchNotes}
+          onChange={(e) => handleSearch(e)}
+        />
+      </div>
       <table className="table">
         <thead>
           <tr>
@@ -231,7 +265,7 @@ const Table = () => {
           </tr>
         </thead>
         <tbody>
-          {tableData.map((item) => (
+          {filteredTable.map((item) => (
             <tr key={item.id}>
               <th scope="row">{item.id}</th>
               <td>{new Date(item.created_at).toLocaleString()}</td>
